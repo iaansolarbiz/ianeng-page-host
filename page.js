@@ -184,6 +184,7 @@ const _pv = { pyeong: 0, basis: 'building', edited: false, _band:'',
   detailAddress: '', roadAddr: '', jibunAddr: '', sido: '', sigungu: '',
   rent: null, captureSeq: 0, regionAuto: false, skippedRegion: false };
 function fmtMan(n){ return Math.round(n).toLocaleString('ko-KR'); }
+function fmtRent(man){ man=Math.round(man); if(man<10000) return fmtMan(man)+'<small>만원!</small>'; var eok=Math.floor(man/10000), rest=man%10000; return fmtMan(eok)+'억'+(rest?(' '+fmtMan(rest)+'<small>만원!</small>'):'<small>원!</small>'); }
 function pvAreaBand(p){
   if(p<40) return '40평 미만 · 가정용 3~9kW(상계용)';
   if(p<60) return '40~60평';
@@ -230,7 +231,7 @@ function pvRecalc(){
   $('pvRent4').classList.remove('hidden');
   const res=pvCalcTotal(pvEffPyeong(),_pv.basis);
   _pv.rent=res;
-  totalEl.innerHTML='총 '+fmtMan(res.total)+'<small>만원!</small>';
+  totalEl.innerHTML='총 '+fmtRent(res.total);
   basisEl.textContent=basisText(res);
   if(okBasisEl) okBasisEl.textContent=basisText(res);
   if(okEl) okEl.classList.remove('hidden');
