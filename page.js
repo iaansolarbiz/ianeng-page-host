@@ -393,7 +393,7 @@ async function pvFetchBuildingRegistry(data){
     const q=new URLSearchParams({bcode:bcode, platGbCd:bj.platGbCd, bun:bj.bun, ji:bj.ji});
     const ctrl=new AbortController();
     const timer=setTimeout(function(){ ctrl.abort(); }, 8000);
-    const res=await fetch('/api/building-area?'+q.toString(), {signal:ctrl.signal, headers:{'Accept':'application/json'}});
+    const res=await fetch('/ianeng/api/building-area?'+q.toString(), {signal:ctrl.signal, headers:{'Accept':'application/json'}});
     clearTimeout(timer);
     if(!res.ok) return null;
     const out=await res.json();
