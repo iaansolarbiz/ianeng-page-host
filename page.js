@@ -838,7 +838,7 @@ $('phone').addEventListener('blur',()=>{const d=normPhoneDigits($('phone').value
   e.preventDefault();
   const name=$('name').value.trim(),phone=$('phone').value.replace(/\\D/g,'');
   const err=$('err');err.textContent='';$('dupError').textContent='';for(const fe of document.querySelectorAll('.field-error'))fe.textContent='';
-  if(name&&!/^[가-힣A-Za-z .·-]{1,50}$/.test(name)){fieldError('name','성함을 다시 확인해 주세요.','name');return;}
+  
   let normPhone=normPhoneDigits(phone);if(!normPhone){fieldError('phone','상담받으실 전화번호를 입력해 주세요.','phone_empty');return;}if(normPhone.startsWith('011')){fieldError('phone','현재 연락 가능한 번호를 입력해 주세요.','phone_011');return;}if(!okPhoneFor(normPhone)){fieldError('phone','전화번호를 다시 확인해 주세요.','phone');return;}if(false&&/^01[016789]\\d{7,8}$/.test(phone)){submissionError('휴대전화번호를 다시 확인해 주세요.','phone');return;}
   if(!$('consent').checked){fieldError('consent','상담 접수를 위해 개인정보 수집·이용에 동의해 주세요.','consent');return;}
   if(duplicateMode==='ask'||duplicateMode==='no')return;
