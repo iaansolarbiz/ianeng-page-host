@@ -430,7 +430,7 @@ function pvOpenPostcode(){
    env.BLDG_API_KEY 로 조회해 archArea(건축면적) 합산만 돌려준다.
    조회 실패/미배포 시 null → 기존 VWorld 건물 → 토지 면적 순으로 폴백. */
 function pvParseBunJi(jibunAddr){
-  const m=String(jibunAddr||'').match(/(산\s*)?(\d+)(?:-(\d+))?\s*$/);
+  const m=String(jibunAddr||'').match(/(산\\s*)?(\\d+)(?:-(\\d+))?\\s*$/);
   if(!m) return null;
   return {platGbCd:m[1]?'1':'0', bun:m[2], ji:m[3]||'0'};
 }
@@ -438,7 +438,7 @@ async function pvFetchBuildingRegistry(data){
   try{
     const bcode=String(data.bcode||'');
     const bj=pvParseBunJi(data.jibunAddress||'');
-    if(!/^\d{10}$/.test(bcode) || !bj) return null;
+    if(!/^\\d{10}$/.test(bcode) || !bj) return null;
     const q=new URLSearchParams({bcode:bcode, platGbCd:bj.platGbCd, bun:bj.bun, ji:bj.ji});
     const ctrl=new AbortController();
     const timer=setTimeout(function(){ ctrl.abort(); }, 8000);
@@ -684,7 +684,7 @@ async function pvCapture(lat, lng, label){
     if(usePyeong>0 && !_pv.edited && stage===1){
       if(usePyeong<40){ $('pvAreaOkBasis').textContent=usePyeong.toLocaleString('ko-KR')+'평'; $('pvAreaOk').classList.remove('hidden'); }
       await new Promise(r=>setTimeout(r,1100));
-      if(mySeq===_pv.captureSeq && !_pv.edited && stage===1) show(2);
+      if(mySeq===_pv.captureSeq && !_pv.edited && stage===1){ if(typeof funnelOnce==='function') funnelOnce('ian_step_1_done',{step_number:1,area_band:lead.area,method:'address'}); show(2); }
     }
   }else{
     await pvHoldStatus();
@@ -721,7 +721,7 @@ function pvSummaryRows(){
 /* ---- 초기화 ---- */
 function pvInit(){
   document.querySelectorAll('#pvPyeongBtns button[data-pv-pyeong]').forEach(function(b){
-    b.addEventListener('click',function(){ ++_pv.captureSeq; _pv.regionAuto=false; $('province').value=''; $('province').dispatchEvent(new Event('change')); pvSetPyeong(Number(b.dataset.pvPyeong), true, b.dataset.pvBand); show(2); });
+    b.addEventListener('click',function(){ ++_pv.captureSeq; _pv.regionAuto=false; $('province').value=''; $('province').dispatchEvent(new Event('change')); pvSetPyeong(Number(b.dataset.pvPyeong), true, b.dataset.pvBand); if(typeof funnelOnce==='function') funnelOnce('ian_step_1_done',{step_number:1,area_band:lead.area,method:'pyeong'}); show(2); });
   });
   $('pvAddrBtn').addEventListener('click', pvOpenPostcode);
   $('pvApplyParcel').addEventListener('click', pvApplyParcel);
@@ -770,7 +770,7 @@ function funnelOnce(eventName, safeParams={}){
 }
 
 function show(n){if(n<4)resetDuplicatePrompt();stage=n;document.body.dataset.stage=String(n);if(n>=1&&n<=4)funnelOnce('ian_step_'+n+'_view',{step_number:n});for(let i=1;i<=5;i++)$('s'+i).classList.toggle('hidden',i!==n);$('progressWrapper').classList.toggle('hidden',n===5);if(n<=4){$('stageName').textContent=['지붕 면적','건물 소유','건물 지역','연락처 입력'][n-1];$('stageCount').textContent=n+' / 4';$('progressBar').style.width=(25*n)+'%';}if(n===4){window.scrollTo({top:0,behavior:'auto'});$('summary').replaceChildren();for(const [k,v] of pvSummaryRows()){let el=document.createElement('div');el.className='summary-line';let a=document.createElement('span');a.textContent=k;let b=document.createElement('b');b.textContent=v;el.append(a,b);$('summary').append(el);}if(_pv.rent&&_pv.rent.total>0){const amt=$('pvRent4Total');if(amt){amt.classList.remove('pop');void amt.offsetWidth;amt.classList.add('pop');}requestAnimationFrame(()=>{if(stage===4) pvBurst();});}}if(n!==4)window.scrollTo({top:0,behavior:'smooth'});}
-function makeChoices(container,list,key,next){let root=$(container);list.forEach((v,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='choice'+(v.startsWith('40평 미만')?' long':'')+(key==='ownership'?' vertical':'');btn.textContent=v;btn.addEventListener('click',()=>{lead[key]=v;root.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b===btn));if(key==='area')funnelOnce('ian_step_1_done',{step_number:1,area_band:v});if(key==='ownership')funnelOnce('ian_step_2_done',{step_number:2,ownership_type:v});if(key==='ownership'){_pv.skippedRegion=_pv.regionAuto && !!lead.province; show(_pv.skippedRegion?4:3);}else show(next)});root.append(btn)});}
+function makeChoices(container,list,key,next){let root=$(container);list.forEach((v,i)=>{const btn=document.createElement('button');btn.type='button';btn.className='choice'+(v.startsWith('40평 미만')?' long':'')+(key==='ownership'?' vertical':'');btn.textContent=v;btn.addEventListener('click',()=>{lead[key]=v;root.querySelectorAll('button').forEach(b=>b.classList.toggle('selected',b===btn));if(key==='area')funnelOnce('ian_step_1_done',{step_number:1,area_band:v});if(key==='ownership')funnelOnce('ian_step_2_done',{step_number:2,ownership_type:v});if(key==='ownership'){_pv.skippedRegion=_pv.regionAuto && !!lead.province; if(_pv.skippedRegion) funnelOnce('ian_step_3_done',{step_number:3,province:lead.province,method:'address_auto'}); show(_pv.skippedRegion?4:3);}else show(next)});root.append(btn)});}
 makeChoices('ownershipChoices',ownerItems,'ownership',3);
 Object.keys(regions).forEach(v=>$('province').add(new Option(v,v)));
 $('province').addEventListener('change',e=>{lead.province=e.target.value;lead.district='';$('to4').disabled=!lead.province;});
@@ -779,7 +779,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',(
 // Record contact form interest once. Never send input values or other personal data.
 for(const fieldId of ['name','phone'])$(fieldId).addEventListener('focus',()=>funnelOnce('ian_contact_start',{step_number:4}));
 
-$('phone').addEventListener('input',e=>{const d=e.target.value.replace(/\D/g,'').slice(0,12);if(d.length>7)e.target.value=d.replace(/^(\d{3})(\d{4})(\d{0,4})$/,'$1-$2-$3');else e.target.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d;let n=d;if(n.startsWith('82')&&n.length>=10)n='0'+n.slice(2);n=n.slice(0,11);if(n.startsWith('02')){e.target.value=n.length<=2?n:n.length<=6?n.slice(0,2)+'-'+n.slice(2):n.length<=9?n.slice(0,2)+'-'+n.slice(2,5)+'-'+n.slice(5):n.slice(0,2)+'-'+n.slice(2,6)+'-'+n.slice(6);}else if(n.length<=3)e.target.value=n;else if(n.length<=7)e.target.value=n.slice(0,3)+'-'+n.slice(3);else if(n.length===10)e.target.value=n.slice(0,3)+'-'+n.slice(3,6)+'-'+n.slice(6);else e.target.value=n.slice(0,3)+'-'+n.slice(3,7)+'-'+n.slice(7);const pe=$('phoneError');if(pe){const m=pe.textContent;pe.textContent='';const e2=$('err');if(e2&&m&&e2.textContent===m)e2.textContent='';}});
+$('phone').addEventListener('input',e=>{const d=e.target.value.replace(/\\D/g,'').slice(0,12);if(d.length>7)e.target.value=d.replace(/^(\\d{3})(\\d{4})(\\d{0,4})$/,'$1-$2-$3');else e.target.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d;let n=d;if(n.startsWith('82')&&n.length>=10)n='0'+n.slice(2);n=n.slice(0,11);if(n.startsWith('02')){e.target.value=n.length<=2?n:n.length<=6?n.slice(0,2)+'-'+n.slice(2):n.length<=9?n.slice(0,2)+'-'+n.slice(2,5)+'-'+n.slice(5):n.slice(0,2)+'-'+n.slice(2,6)+'-'+n.slice(6);}else if(n.length<=3)e.target.value=n;else if(n.length<=7)e.target.value=n.slice(0,3)+'-'+n.slice(3);else if(n.length===10)e.target.value=n.slice(0,3)+'-'+n.slice(3,6)+'-'+n.slice(6);else e.target.value=n.slice(0,3)+'-'+n.slice(3,7)+'-'+n.slice(7);const pe=$('phoneError');if(pe){const m=pe.textContent;pe.textContent='';const e2=$('err');if(e2&&m&&e2.textContent===m)e2.textContent='';}});
 // Only after the API returns a freshly saved D1 receipt; never for duplicate submissions.
 let leadConversionSent=false;
 function reportLeadSaved(){
@@ -837,10 +837,10 @@ function fieldError(id,message,code,focus){let m=$(id+'Error');if(!m){m=document
 }
 $('phone').addEventListener('blur',()=>{const d=normPhoneDigits($('phone').value);if(!d){fieldError('phone','상담받으실 전화번호를 입력해 주세요.','phone_empty',false);return;}if(d.startsWith('011')){fieldError('phone','현재 연락 가능한 번호를 입력해 주세요.','phone_011',false);return;}if(!okPhoneFor(d)){fieldError('phone','전화번호를 다시 확인해 주세요.','phone',false);}});$('name').addEventListener('blur',()=>{const v=$('name').value.trim();if(v&&!/^[가-힣A-Za-z .·-]{1,50}$/.test(v)){fieldError('name','성함을 다시 확인해 주세요.','name',false);}});$('leadForm').addEventListener('submit',async e=>{
   e.preventDefault();
-  const name=$('name').value.trim(),phone=$('phone').value.replace(/\D/g,'');
+  const name=$('name').value.trim(),phone=$('phone').value.replace(/\\D/g,'');
   const err=$('err');err.textContent='';$('dupError').textContent='';for(const fe of document.querySelectorAll('.field-error'))fe.textContent='';
   if(name&&!/^[가-힣A-Za-z .·-]{1,50}$/.test(name)){fieldError('name','성함을 다시 확인해 주세요.','name');return;}
-  let normPhone=normPhoneDigits(phone);if(!normPhone){fieldError('phone','상담받으실 전화번호를 입력해 주세요.','phone_empty');return;}if(normPhone.startsWith('011')){fieldError('phone','현재 연락 가능한 번호를 입력해 주세요.','phone_011');return;}if(!okPhoneFor(normPhone)){fieldError('phone','전화번호를 다시 확인해 주세요.','phone');return;}if(false&&/^01[016789]\d{7,8}$/.test(phone)){submissionError('휴대전화번호를 다시 확인해 주세요.','phone');return;}
+  let normPhone=normPhoneDigits(phone);if(!normPhone){fieldError('phone','상담받으실 전화번호를 입력해 주세요.','phone_empty');return;}if(normPhone.startsWith('011')){fieldError('phone','현재 연락 가능한 번호를 입력해 주세요.','phone_011');return;}if(!okPhoneFor(normPhone)){fieldError('phone','전화번호를 다시 확인해 주세요.','phone');return;}if(false&&/^01[016789]\\d{7,8}$/.test(phone)){submissionError('휴대전화번호를 다시 확인해 주세요.','phone');return;}
   if(!$('consent').checked){fieldError('consent','상담 접수를 위해 개인정보 수집·이용에 동의해 주세요.','consent');return;}
   if(duplicateMode==='ask'||duplicateMode==='no')return;
   const differentSite=duplicateMode==='yes';
