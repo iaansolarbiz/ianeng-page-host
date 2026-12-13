@@ -781,6 +781,17 @@ for(const fieldId of ['name','phone'])$(fieldId).addEventListener('focus',()=>fu
 
 $('phone').addEventListener('blur',e=>{const d=normPhoneDigits(e.target.value);if(d.length===11)e.target.value=d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);else if(d.length===10)e.target.value=d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);const pe=$('phoneError');if(pe){pe.textContent='';}});
 $('phone').addEventListener('input',e=>{let d=e.target.value.replace(/\\D/g,'');if(d.startsWith('8210'))d=d.slice(4);else if(d.startsWith('010'))d=d.slice(3);else if(d.startsWith('82'))d=d.slice(2);if(d.length>8)d=d.slice(-8);if(e.target.value!==d)e.target.value=d;});$('phone').addEventListener('input',resetDuplicatePrompt);
+function reportLeadSaved(){
+  if(leadConversionSent) return;
+  leadConversionSent=true;
+  try{
+    window.dataLayer=window.dataLayer||[];
+    window.dataLayer.push({event:'ian_lead_saved'});
+  }catch(error){ /* Tracking failures must never hide a successful application. */ }
+  try{
+    if(typeof window.gtag==='function') window.gtag('event','conversion',{'send_to':'AW-18552911805/_mc0CIqBgrEdEL3v245F'});
+  }catch(error){ /* Tracking failures must never hide a successful application. */ }
+}
 let duplicateMode='none';
 function resetDuplicatePrompt(){
   duplicateMode='none';
