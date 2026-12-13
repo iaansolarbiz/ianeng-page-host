@@ -779,51 +779,7 @@ document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',(
 // Record contact form interest once. Never send input values or other personal data.
 for(const fieldId of ['name','phone'])$(fieldId).addEventListener('focus',()=>funnelOnce('ian_contact_start',{step_number:4}));
 
-$('phone').addEventListener('keydown',e=>{if(e.key==='Backspace'&&!/\\d/.test(e.target.value)){e.target.value='';}});$('phone').addEventListener('input',e=>{if(!/\\d/.test(e.target.value)){e.target.value='';return;}const d=e.target.value.replace(/\\D/g,'').slice(0,12);if(d.length>7)e.target.value=d.replace(/^(\\d{3})(\\d{4})(\\d{0,4})$/,'$1-$2-$3');else e.target.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d;let n=d;if(n.startsWith('82')&&n.length>=10)n='0'+n.slice(2);n=n.slice(0,11);if(n.startsWith('02')){e.target.value=n.length<=2?n:n.length<=6?n.slice(0,2)+'-'+n.slice(2):n.length<=9?n.slice(0,2)+'-'+n.slice(2,5)+'-'+n.slice(5):n.slice(0,2)+'-'+n.slice(2,6)+'-'+n.slice(6);}else if(n.length<=3)e.target.value=n;else if(n.length<=7)e.target.value=n.slice(0,3)+'-'+n.slice(3);else if(n.length===10)e.target.value=n.slice(0,3)+'-'+n.slice(3,6)+'-'+n.slice(6);else e.target.value=n.slice(0,3)+'-'+n.slice(3,7)+'-'+n.slice(7);const pe=$('phoneError');if(pe){const m=pe.textContent;pe.textContent='';const e2=$('err');if(e2&&m&&e2.textContent===m)e2.textContent='';}});
-// Only after the API returns a freshly saved D1 receipt; never for duplicate submissions.
-let leadConversionSent=false;
-function reportLeadSaved(){
-  if(leadConversionSent) return;
-  leadConversionSent=true;
-  try{
-    window.dataLayer=window.dataLayer||[];
-    window.dataLayer.push({event:'ian_lead_saved'});
-  }catch(error){ /* Tracking failures must never hide a successful application. */ }
-  try{
-    if(typeof window.gtag==='function') window.gtag('event','conversion',{'send_to':'AW-18552911805/_mc0CIqBgrEdEL3v245F'});
-  }catch(error){ /* Tracking failures must never hide a successful application. */ }
-}
-let duplicateMode='none';
-function resetDuplicatePrompt(){
-  duplicateMode='none';
-  $('duplicatePrompt').classList.add('hidden');
-  $('otherSiteFields').classList.add('hidden');
-  $('existingNotice').classList.add('hidden');
-  $('otherSiteAddress').value='';
-  $('dupError').textContent='';
-  $('submit').classList.remove('hidden');
-  $('dupConfirm').classList.add('hidden');
-}
-$('dupYes').addEventListener('click',()=>{
-  funnelEvent('ian_duplicate_other_site');
-  duplicateMode='yes';
-  $('otherSiteFields').classList.remove('hidden');
-  $('dupConfirm').classList.remove('hidden');
-  $('existingNotice').classList.add('hidden');
-  $('dupError').textContent='';
-  // One clear submit button inside the modal, not two competing buttons.
-  $('submit').classList.add('hidden');
-  $('otherSiteAddress').focus();
-});
-$('dupNo').addEventListener('click',()=>{
-  funnelEvent('ian_duplicate_declined');
-  duplicateMode='no';
-  $('dupError').textContent='';
-  $('otherSiteFields').classList.add('hidden');
-  $('dupConfirm').classList.add('hidden');
-  $('existingNotice').classList.remove('hidden');
-  $('submit').classList.add('hidden');
-});
+$('phone').addEventListener('blur',e=>{const d=normPhoneDigits(e.target.value);if(d.length===11)e.target.value=d.slice(0,3)+'-'+d.slice(3,7)+'-'+d.slice(7);else if(d.length===10)e.target.value=d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6);const pe=$('phoneError');if(pe){pe.textContent='';}});
 $('phone').addEventListener('input',resetDuplicatePrompt);
 $('otherSiteAddress').addEventListener('input',()=>{$('dupError').textContent='';});
 $('dupConfirm').addEventListener('click',()=>{
