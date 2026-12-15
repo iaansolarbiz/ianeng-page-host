@@ -781,7 +781,7 @@ for(const fieldId of ['name','phone'])$(fieldId).addEventListener('focus',()=>fu
 
 $('phone').addEventListener('blur',e=>{const d=normPhoneDigits(e.target.value);e.target.value=d.slice(-8);const pe=$('phoneError');if(pe){pe.textContent='';}});
 $('phone').addEventListener('input',e=>{let d=e.target.value.replace(/\\D/g,'');if(d.startsWith('8210'))d=d.slice(4);else if(d.startsWith('010'))d=d.slice(3);else if(d.startsWith('82'))d=d.slice(2);if(d.length>8)d=d.slice(-8);if(e.target.value!==d)e.target.value=d;});$('phone').addEventListener('input',resetDuplicatePrompt);
-function reportLeadSaved(){
+let leadConversionSent=false;function reportLeadSaved(){
   if(leadConversionSent) return;
   leadConversionSent=true;
   try{
