@@ -786,7 +786,7 @@ let leadConversionSent=false;function reportLeadSaved(){
   leadConversionSent=true;
   try{
     window.dataLayer=window.dataLayer||[];
-    window.dataLayer.push({event:'ian_lead_saved'});
+    window.dataLayer.push({event:'ian_lead_saved'});if(typeof window.gtag==='function')window.gtag('event','ian_lead_saved',{event_category:'lead',event_label:'ianeng'});
   }catch(error){ /* Tracking failures must never hide a successful application. */ }
   try{
     if(typeof window.gtag==='function') window.gtag('event','conversion',{'send_to':'AW-18552911805/_mc0CIqBgrEdEL3v245F'});
