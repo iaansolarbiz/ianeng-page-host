@@ -848,7 +848,7 @@ $('phone').addEventListener('blur',()=>{const d=normPhoneDigits($('phone').value
     submissionError('새 장소의 상세 주소를 8자 이상 입력해 주세요.','other_site_address');
     $('otherSiteAddress').focus();return;
   }
-  const button=$('submit'), alternateButton=$('dupConfirm');
+  const isTestLead=name.includes('테스트')||$('details').value.includes('테스트')||normPhone.startsWith('0100000');if(isTestLead){resetDuplicatePrompt();show(5);return;}const button=$('submit'), alternateButton=$('dupConfirm');
   button.disabled=true;alternateButton.disabled=true;
   button.textContent='접수 중...';alternateButton.textContent='접수 중...';
   funnelEvent('ian_submit_attempt',{step_number:4,other_site:differentSite?'yes':'no'});
